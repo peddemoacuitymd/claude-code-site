@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code for PMs & PMMs</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1a1a2e;
+      line-height: 1.6;
+      background: #fafafa;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #e8e8ec;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+    }
+
+    nav .logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #d4763c;
+      letter-spacing: -0.02em;
+    }
+
+    nav a {
+      color: #555;
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-left: 1.5rem;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: #d4763c; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      background: linear-gradient(165deg, #fff 0%, #f5efe8 50%, #f0e4d4 100%);
+    }
+
+    .hero .badge {
+      display: inline-block;
+      background: #d4763c;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 0.9rem;
+      border-radius: 100px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      max-width: 720px;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 span { color: #d4763c; }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: #555;
+      max-width: 540px;
+      margin-bottom: 2.25rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #1a1a2e;
+      color: #fff;
+      padding: 0.85rem 2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26, 26, 46, 0.18);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #1a1a2e;
+      border: 2px solid #1a1a2e;
+      margin-left: 0.75rem;
+    }
+
+    /* Sections */
+    section { padding: 5rem 2rem; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #d4763c;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .section-subtitle {
+      font-size: 1.05rem;
+      color: #666;
+      max-width: 600px;
+      margin-bottom: 3rem;
+    }
+
+    /* What It Does */
+    .what-it-does { background: #fff; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .feature-card {
+      background: #fafafa;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 2rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+      font-size: 0.92rem;
+      color: #666;
+      line-height: 1.55;
+    }
+
+    /* Why It Matters */
+    .why-it-matters {
+      background: linear-gradient(165deg, #1a1a2e 0%, #2d2d4a 100%);
+      color: #fff;
+    }
+
+    .why-it-matters .section-subtitle { color: #aaa; }
+
+    .benefits {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2.5rem;
+    }
+
+    .benefit { display: flex; gap: 1rem; align-items: flex-start; }
+
+    .benefit-number {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(212, 118, 60, 0.2);
+      color: #d4763c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .benefit h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .benefit p {
+      font-size: 0.9rem;
+      color: #bbb;
+      line-height: 1.55;
+    }
+
+    /* CTA */
+    .cta {
+      text-align: center;
+      background: #fff;
+      padding: 5rem 2rem;
+    }
+
+    .cta .section-title { max-width: 600px; margin: 0 auto 1rem; }
+    .cta .section-subtitle { margin: 0 auto 2.25rem; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.8rem;
+      color: #999;
+      border-top: 1px solid #eee;
+    }
+
+    @media (max-width: 600px) {
+      nav a { display: none; }
+      section { padding: 3.5rem 1.25rem; }
+      .benefits { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">Claude Code</div>
+    <div>
+      <a href="#what">What It Does</a>
+      <a href="#why">Why It Matters</a>
+      <a href="#start">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="badge">For PMs & PMMs</div>
+    <h1>Ship faster with <span>Claude Code</span></h1>
+    <p>An agentic coding tool that lives in your terminal. Build prototypes, analyze data, and create content&mdash;without waiting on engineering.</p>
+    <div>
+      <a href="#start" class="btn">Get Started</a>
+      <a href="#what" class="btn btn-outline">Learn More</a>
+    </div>
+  </section>
+
+  <!-- What It Does -->
+  <section class="what-it-does" id="what">
+    <div class="container">
+      <div class="section-label">Capabilities</div>
+      <h2 class="section-title">What Claude Code does</h2>
+      <p class="section-subtitle">Claude Code is Anthropic's agentic coding tool that understands your entire codebase and executes real tasks end-to-end.</p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #fef3e2; color: #d4763c;">&#9881;</div>
+          <h3>Prototype in minutes</h3>
+          <p>Describe what you want and Claude Code builds it. Go from idea to working prototype without writing a single line of code yourself.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #e8f4f8; color: #2a8da8;">&#9783;</div>
+          <h3>Understand any codebase</h3>
+          <p>Ask questions about how your product works under the hood. Get plain-language answers about architecture, logic, and data flows.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #f0e8f8; color: #7c4dbd;">&#9889;</div>
+          <h3>Automate repetitive work</h3>
+          <p>Generate reports, transform data, update configs, and handle the tedious tasks that eat up your week.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #e8f8ea; color: #3da34d;">&#9998;</div>
+          <h3>Create & edit content at scale</h3>
+          <p>Draft release notes, update marketing pages, generate competitive analysis, and produce launch materials directly from your repo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why It Matters -->
+  <section class="why-it-matters" id="why">
+    <div class="container">
+      <div class="section-label">The Impact</div>
+      <h2 class="section-title">Why PMs and PMMs need this</h2>
+      <p class="section-subtitle">Claude Code removes the bottleneck between having an idea and seeing it come to life.</p>
+
+      <div class="benefits">
+        <div class="benefit">
+          <div class="benefit-number">1</div>
+          <div>
+            <h3>Stop waiting on sprint cycles</h3>
+            <p>Need a quick prototype for a stakeholder meeting? Build it yourself in minutes instead of filing a ticket and waiting two weeks.</p>
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-number">2</div>
+          <div>
+            <h3>Speak engineering's language</h3>
+            <p>Explore your codebase directly. Understand technical constraints firsthand so you write better specs and make sharper prioritization calls.</p>
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-number">3</div>
+          <div>
+            <h3>Launch with more confidence</h3>
+            <p>Generate accurate release notes, changelog entries, and positioning docs pulled straight from what actually shipped&mdash;not from memory.</p>
+          </div>
+        </div>
+        <div class="benefit">
+          <div class="benefit-number">4</div>
+          <div>
+            <h3>Move at the speed of thought</h3>
+            <p>From competitive teardowns to data analysis to landing page tweaks, you can act on ideas the moment you have them.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="start">
+    <div class="container">
+      <div class="section-label">Get Started</div>
+      <h2 class="section-title">Ready to build without boundaries?</h2>
+      <p class="section-subtitle">Install Claude Code and start shipping today. No setup headaches&mdash;just open your terminal and go.</p>
+      <div style="background: #f5f5f5; border-radius: 10px; padding: 1.25rem 2rem; display: inline-block; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.95rem; color: #333; margin-bottom: 2rem; letter-spacing: -0.01em;">
+        <span style="color: #999;">$</span> npm install -g @anthropic-ai/claude-code
+      </div>
+      <br>
+      <a href="https://docs.anthropic.com/en/docs/claude-code" class="btn" style="background: #d4763c;">Read the Docs</a>
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2026 Anthropic. Claude Code is built by the team behind Claude.
+  </footer>
+
+</body>
+</html>
